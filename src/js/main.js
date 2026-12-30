@@ -1,8 +1,9 @@
+import { setUpOrders, showPending } from "./orders.js";
 import { setUpProducts, showDashboard } from "./products.js";
 import { setUpSettings, showSettings } from "./settings.js";
 import { showView } from "./ui.js";
 
-const loaders = { dashboard: showDashboard, settings: showSettings };
+const loaders = { dashboard: showDashboard, pending: showPending, settings: showSettings };
 
 for (const button of document.querySelectorAll("[data-view]")) {
   button.addEventListener("click", () => {
@@ -13,5 +14,6 @@ for (const button of document.querySelectorAll("[data-view]")) {
 }
 
 setUpProducts();
+setUpOrders();
 setUpSettings();
 showDashboard();

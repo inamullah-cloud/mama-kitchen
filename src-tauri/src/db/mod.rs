@@ -9,7 +9,18 @@ const MIGRATIONS: [&str; 2] = [
 ];
 
 /// The single database connection, shared by all backend commands.
-pub struct Db(pub Mutex<Connection>);
+pub struct Db(Mutex<Connection>);
+
+impl Db {
+    /// Runs one action with exclusive use of the database.
+    pub fn run<T>(
+        &self,
+        action: impl FnOnce(&mut Connection) -> Result<T, String>,
+    ) -> Result<T, String> {
+        let mut conn = self.0.lock().map_err(|_| "The database is unavailable.")?;
+        action(&mut conn)
+    }
+}
 
 pub fn open(data_dir: &Path) -> Result<Db, Box<dyn Error>> {
     fs::create_dir_all(data_dir)?;

@@ -136,17 +136,9 @@ fn delete(conn: &mut Connection, id: i64) -> Result<(), String> {
     tx.commit().map_err(database_error)
 }
 
-fn with_connection<T>(
-    db: &Db,
-    action: impl FnOnce(&mut Connection) -> Result<T, String>,
-) -> Result<T, String> {
-    let mut conn = db.0.lock().map_err(|_| "The database is unavailable.".to_string())?;
-    action(&mut conn)
-}
-
 #[tauri::command]
 pub fn list_products(db: State<Db>) -> Result<Vec<Product>, String> {
-    with_connection(&db, |conn| list(conn))
+    db.run(|conn| list(conn))
 }
 
 #[tauri::command]
@@ -156,7 +148,7 @@ pub fn create_product(
     price: i64,
     owner_name: String,
 ) -> Result<(), String> {
-    with_connection(&db, |conn| create(conn, &name, price, &owner_name))
+    db.run(|conn| create(conn, &name, price, &owner_name))
 }
 
 #[tauri::command]
@@ -167,12 +159,12 @@ pub fn update_product(
     price: i64,
     owner_name: String,
 ) -> Result<(), String> {
-    with_connection(&db, |conn| update(conn, id, &name, price, &owner_name))
+    db.run(|conn| update(conn, id, &name, price, &owner_name))
 }
 
 #[tauri::command]
 pub fn delete_product(db: State<Db>, id: i64) -> Result<(), String> {
-    with_connection(&db, |conn| delete(conn, id))
+    db.run(|conn| delete(conn, id))
 }
 
 #[cfg(test)]

@@ -1,4 +1,5 @@
 mod db;
+mod orders;
 mod products;
 
 use tauri::Manager;
@@ -16,6 +17,8 @@ pub fn run() {
             products::create_product,
             products::update_product,
             products::delete_product,
+            orders::book_order,
+            orders::list_pending_orders,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Mama Kitchen");

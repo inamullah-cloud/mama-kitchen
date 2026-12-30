@@ -82,3 +82,12 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 .row div { flex: 1; overflow-wrap: anywhere; }
 .row p { margin: 0; }
 button.danger { border-color: var(--red); background: var(--red); color: #fff; }
+
+.card .order { align-self: stretch; min-height: 64px; font-size: 24px; }
+#pending > label { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+select, textarea { font: inherit; padding: 8px 12px; border: 2px solid #6b7280; border-radius: 8px; }
+select { min-height: 48px; }
+textarea { resize: vertical; }
+#order-dialog { width: 480px; }
+#order-form { gap: 8px; }
+#order-form h2, #order-total { margin: 0; }

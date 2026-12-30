@@ -39,7 +39,13 @@
 
       <section id="pending" hidden>
         <h2>Pending Orders</h2>
-        <p>Coming in a later phase.</p>
+        <label>Sort
+          <select id="pending-sort">
+            <option value="oldest">Oldest First</option>
+            <option value="newest">Newest First</option>
+          </select>
+        </label>
+        <div id="pending-rows" class="rows"></div>
       </section>
       <section id="summary" hidden>
         <h2>Daily Summary</h2>
@@ -55,6 +61,21 @@
         <div id="product-rows" class="rows"></div>
       </section>
     </main>
+
+    <dialog id="order-dialog">
+      <form id="order-form" class="form" novalidate>
+        <h2 id="order-product"></h2>
+        <label>Count <input name="count" inputmode="numeric" /></label>
+        <p id="order-total" class="price"></p>
+        <label>Customer name (optional) <input name="customerName" maxlength="80" /></label>
+        <label>Phone (optional) <input name="phone" inputmode="tel" maxlength="30" /></label>
+        <label>Address (optional) <input name="address" maxlength="200" /></label>
+        <label>Notes (optional) <textarea name="notes" rows="2" maxlength="500"></textarea></label>
+        <p class="error" hidden></p>
+        <button type="submit" class="primary">Book Pending Order</button>
+        <button type="button" data-close>Cancel</button>
+      </form>
+    </dialog>
 
     <dialog id="edit-dialog">
       <form id="edit-form" class="form" novalidate>

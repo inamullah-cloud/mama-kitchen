@@ -1,5 +1,6 @@
 import * as api from "./api.js";
 import { formatRupees, toPaisa } from "./money.js";
+import { openOrder } from "./orders.js";
 import { element, onSubmit, showMessage, showView } from "./ui.js";
 
 const cards = document.querySelector("#product-cards");
@@ -20,6 +21,9 @@ function productCard(product) {
     element("h3", product.name),
     element("p", `${formatRupees(product.price)} · ${product.ownerName}`),
   );
+  const order = element("button", "Order", "primary order");
+  order.addEventListener("click", () => openOrder(product));
+  card.append(order);
   return card;
 }
 
