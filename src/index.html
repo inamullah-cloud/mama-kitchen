@@ -5,11 +5,61 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mama Kitchen</title>
     <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="js/main.js"></script>
   </head>
   <body>
-    <main>
+    <nav class="sidebar">
       <h1>Mama Kitchen</h1>
-      <p>Setup complete.</p>
+      <button data-view="dashboard">Dashboard</button>
+      <button data-view="add-product">Add Product</button>
+      <button data-view="pending">Pending Orders</button>
+      <button data-view="summary">Daily Summary</button>
+      <button data-view="records">All Order Records</button>
+    </nav>
+
+    <main>
+      <p id="message" class="message" role="status" hidden></p>
+
+      <section id="dashboard">
+        <h2>Dashboard</h2>
+        <div id="product-cards" class="cards"></div>
+      </section>
+
+      <section id="add-product" hidden>
+        <h2>Add Product</h2>
+        <form id="product-form" class="form">
+          <label>Product name <input name="name" maxlength="80" required /></label>
+          <label>Price (Rs.) <input name="price" inputmode="decimal" required /></label>
+          <label>Owner name <input name="ownerName" maxlength="80" required /></label>
+          <p class="error" hidden></p>
+          <button type="submit" class="primary">Save Product</button>
+        </form>
+      </section>
+
+      <section id="pending" hidden>
+        <h2>Pending Orders</h2>
+        <p>Coming in a later phase.</p>
+      </section>
+      <section id="summary" hidden>
+        <h2>Daily Summary</h2>
+        <p>Coming in a later phase.</p>
+      </section>
+      <section id="records" hidden>
+        <h2>All Order Records</h2>
+        <p>Coming in a later phase.</p>
+      </section>
     </main>
+
+    <dialog id="price-dialog">
+      <form id="price-form" class="form" novalidate>
+        <h2>Edit Price</h2>
+        <p id="price-product"></p>
+        <label>New price (Rs.) <input name="price" inputmode="decimal" /></label>
+        <p>Orders already booked keep their old price.</p>
+        <p class="error" hidden></p>
+        <button type="submit" class="primary">Save Price</button>
+        <button type="button" data-close>Cancel</button>
+      </form>
+    </dialog>
   </body>
 </html>
