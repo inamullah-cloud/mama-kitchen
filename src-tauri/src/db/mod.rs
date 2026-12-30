@@ -2,7 +2,11 @@ use rusqlite::Connection;
 use std::{error::Error, fs, path::Path, sync::Mutex};
 
 const DB_FILE: &str = "mama-kitchen.db";
-const SCHEMA_VERSION: i64 = 1;
+/// Applied in order. Never edit a released file; add a new one.
+const MIGRATIONS: [&str; 2] = [
+    include_str!("schema.sql"),
+    include_str!("002_product_deletion.sql"),
+];
 
 /// The single database connection, shared by all backend commands.
 pub struct Db(pub Mutex<Connection>);
@@ -19,16 +23,17 @@ pub(crate) fn prepare(conn: &mut Connection) -> Result<(), Box<dyn Error>> {
     migrate(conn)
 }
 
-/// Creates the tables once. An app update never wipes existing records.
+/// Applies only the missing changes. An app update never wipes existing records.
 fn migrate(conn: &mut Connection) -> Result<(), Box<dyn Error>> {
     let version: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
-    if version > SCHEMA_VERSION {
+    let version = usize::try_from(version)?;
+    if version > MIGRATIONS.len() {
         return Err("database was created by a newer version of Mama Kitchen".into());
     }
-    if version == 0 {
+    for (index, sql) in MIGRATIONS.iter().enumerate().skip(version) {
         let tx = conn.transaction()?;
-        tx.execute_batch(include_str!("schema.sql"))?;
-        tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+        tx.execute_batch(sql)?;
+        tx.pragma_update(None, "user_version", (index + 1) as i64)?;
         tx.commit()?;
     }
     Ok(())
@@ -56,6 +61,26 @@ mod tests {
              VALUES (1, ?1, 'Biryani', 25000, 'Sana', 2, ?2)",
             [product_id, total],
         )
+    }
+
+    #[test]
+    fn upgrading_an_old_database_keeps_products() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(MIGRATIONS[0]).unwrap();
+        conn.execute_batch(
+            "PRAGMA user_version = 1;
+             INSERT INTO products (name, price, owner_name) VALUES ('Zarda', 100, 'Ali');",
+        )
+        .unwrap();
+        prepare(&mut conn).unwrap();
+        let count: i64 = conn
+            .query_row(
+                "SELECT count(*) FROM products WHERE deleted_at IS NULL",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(count, 1);
     }
 
     #[test]

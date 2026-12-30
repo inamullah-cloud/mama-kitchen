@@ -14,7 +14,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             products::list_products,
             products::create_product,
-            products::update_product_price,
+            products::update_product,
+            products::delete_product,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Mama Kitchen");

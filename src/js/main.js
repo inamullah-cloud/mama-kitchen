@@ -1,13 +1,17 @@
 import { setUpProducts, showDashboard } from "./products.js";
+import { setUpSettings, showSettings } from "./settings.js";
 import { showView } from "./ui.js";
+
+const loaders = { dashboard: showDashboard, settings: showSettings };
 
 for (const button of document.querySelectorAll("[data-view]")) {
   button.addEventListener("click", () => {
     const view = button.dataset.view;
-    if (view === "dashboard") showDashboard();
+    if (loaders[view]) loaders[view]();
     else showView(view);
   });
 }
 
 setUpProducts();
+setUpSettings();
 showDashboard();

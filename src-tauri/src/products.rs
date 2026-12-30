@@ -1,12 +1,13 @@
 use crate::db::Db;
-use rusqlite::{Connection, ErrorCode, Row, params};
+use rusqlite::{Connection, ErrorCode, OptionalExtension, Row, params};
 use serde::Serialize;
 use tauri::State;
 
 const MAX_NAME_CHARS: usize = 80;
 /// Rs. 1 crore, in paisa. Guards against typing mistakes and overflow.
 const MAX_PRICE: i64 = 1_000_000_000;
-const SELECT: &str = "SELECT id, name, price, owner_name FROM products";
+const DUPLICATE: &str = "A product with this name already exists.";
+const MISSING: &str = "This product no longer exists.";
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -48,60 +49,104 @@ fn check_price(price: i64) -> Result<(), String> {
 
 fn database_error(error: rusqlite::Error) -> String {
     if error.sqlite_error_code() == Some(ErrorCode::ConstraintViolation) {
-        return "A product with this name already exists.".into();
+        return DUPLICATE.into();
     }
     eprintln!("database error: {error}");
     "The database could not complete the request.".into()
 }
 
 fn list(conn: &Connection) -> Result<Vec<Product>, String> {
-    let sql = format!("{SELECT} ORDER BY name COLLATE NOCASE");
-    let mut statement = conn.prepare(&sql).map_err(database_error)?;
+    let mut statement = conn
+        .prepare(
+            "SELECT id, name, price, owner_name FROM products
+             WHERE deleted_at IS NULL ORDER BY name COLLATE NOCASE",
+        )
+        .map_err(database_error)?;
     let rows = statement.query_map([], from_row).map_err(database_error)?;
     rows.collect::<rusqlite::Result<_>>().map_err(database_error)
 }
 
-fn create(conn: &Connection, name: &str, price: i64, owner: &str) -> Result<Product, String> {
+/// Re-adding the name of a deleted product brings that product back.
+fn create(conn: &Connection, name: &str, price: i64, owner: &str) -> Result<(), String> {
     let name = clean_name(name, "Product name")?;
     let owner = clean_name(owner, "Owner name")?;
     check_price(price)?;
-    conn.query_row(
-        "INSERT INTO products (name, price, owner_name) VALUES (?1, ?2, ?3)
-         RETURNING id, name, price, owner_name",
-        params![name, price, owner],
-        from_row,
-    )
-    .map_err(database_error)
-}
-
-/// Orders keep their own price snapshot, so this only affects future orders.
-fn set_price(conn: &Connection, id: i64, price: i64) -> Result<(), String> {
-    check_price(price)?;
     let changed = conn
         .execute(
-            "UPDATE products SET price = ?1,
-                 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
-             WHERE id = ?2",
-            params![price, id],
+            "INSERT INTO products (name, price, owner_name) VALUES (?1, ?2, ?3)
+             ON CONFLICT (name) DO UPDATE SET
+                 name = excluded.name, price = excluded.price,
+                 owner_name = excluded.owner_name, deleted_at = NULL,
+                 updated_at = excluded.updated_at
+             WHERE products.deleted_at IS NOT NULL",
+            params![name, price, owner],
         )
         .map_err(database_error)?;
     if changed == 0 {
-        return Err("This product no longer exists.".into());
+        return Err(DUPLICATE.into());
     }
     Ok(())
 }
 
+/// Orders keep their own snapshots, so this only affects future orders.
+fn update(
+    conn: &Connection,
+    id: i64,
+    name: &str,
+    price: i64,
+    owner: &str,
+) -> Result<(), String> {
+    let name = clean_name(name, "Product name")?;
+    let owner = clean_name(owner, "Owner name")?;
+    check_price(price)?;
+    let changed = conn
+        .execute(
+            "UPDATE products SET name = ?1, price = ?2, owner_name = ?3,
+                 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+             WHERE id = ?4 AND deleted_at IS NULL",
+            params![name, price, owner, id],
+        )
+        .map_err(database_error)?;
+    if changed == 0 {
+        return Err(MISSING.into());
+    }
+    Ok(())
+}
+
+/// Removes an unused product. One with orders is only hidden, to keep history.
+fn delete(conn: &mut Connection, id: i64) -> Result<(), String> {
+    let tx = conn.transaction().map_err(database_error)?;
+    let has_orders: bool = tx
+        .query_row(
+            "SELECT EXISTS (SELECT 1 FROM orders WHERE product_id = products.id)
+             FROM products WHERE id = ?1 AND deleted_at IS NULL",
+            [id],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(database_error)?
+        .ok_or(MISSING)?;
+    let sql = if has_orders {
+        "UPDATE products SET deleted_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+         WHERE id = ?1"
+    } else {
+        "DELETE FROM products WHERE id = ?1"
+    };
+    tx.execute(sql, [id]).map_err(database_error)?;
+    tx.commit().map_err(database_error)
+}
+
 fn with_connection<T>(
     db: &Db,
-    action: impl FnOnce(&Connection) -> Result<T, String>,
+    action: impl FnOnce(&mut Connection) -> Result<T, String>,
 ) -> Result<T, String> {
-    let conn = db.0.lock().map_err(|_| "The database is unavailable.".to_string())?;
-    action(&conn)
+    let mut conn = db.0.lock().map_err(|_| "The database is unavailable.".to_string())?;
+    action(&mut conn)
 }
 
 #[tauri::command]
 pub fn list_products(db: State<Db>) -> Result<Vec<Product>, String> {
-    with_connection(&db, list)
+    with_connection(&db, |conn| list(conn))
 }
 
 #[tauri::command]
@@ -110,13 +155,24 @@ pub fn create_product(
     name: String,
     price: i64,
     owner_name: String,
-) -> Result<Product, String> {
+) -> Result<(), String> {
     with_connection(&db, |conn| create(conn, &name, price, &owner_name))
 }
 
 #[tauri::command]
-pub fn update_product_price(db: State<Db>, id: i64, price: i64) -> Result<(), String> {
-    with_connection(&db, |conn| set_price(conn, id, price))
+pub fn update_product(
+    db: State<Db>,
+    id: i64,
+    name: String,
+    price: i64,
+    owner_name: String,
+) -> Result<(), String> {
+    with_connection(&db, |conn| update(conn, id, &name, price, &owner_name))
+}
+
+#[tauri::command]
+pub fn delete_product(db: State<Db>, id: i64) -> Result<(), String> {
+    with_connection(&db, |conn| delete(conn, id))
 }
 
 #[cfg(test)]
@@ -127,6 +183,21 @@ mod tests {
         let mut conn = Connection::open_in_memory().unwrap();
         crate::db::prepare(&mut conn).unwrap();
         conn
+    }
+
+    fn add_order(conn: &Connection, product_id: i64) {
+        conn.execute(
+            "INSERT INTO orders (order_number, product_id, product_name_snapshot,
+                 product_price_snapshot, owner_name_snapshot, count, total_sale)
+             VALUES (1, ?1, 'Zarda', 15000, 'Ali', 1, 15000)",
+            [product_id],
+        )
+        .unwrap();
+    }
+
+    fn count(conn: &Connection, table: &str) -> i64 {
+        conn.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0))
+            .unwrap()
     }
 
     #[test]
@@ -145,27 +216,47 @@ mod tests {
         assert!(create(&conn, "Zarda", 100, "").is_err());
         assert!(create(&conn, "Zarda", -1, "Ali").is_err());
         create(&conn, "Zarda", 100, "Ali").unwrap();
-        let error = create(&conn, "zarda ", 100, "Sana").unwrap_err();
-        assert_eq!(error, "A product with this name already exists.");
+        assert_eq!(create(&conn, "zarda ", 100, "Sana").unwrap_err(), DUPLICATE);
     }
 
     #[test]
-    fn new_price_leaves_old_orders_unchanged() {
+    fn editing_leaves_old_orders_unchanged() {
         let conn = database();
-        let product = create(&conn, "Zarda", 15000, "Ali").unwrap();
-        conn.execute(
-            "INSERT INTO orders (order_number, product_id, product_name_snapshot,
-                 product_price_snapshot, owner_name_snapshot, count, total_sale)
-             VALUES (1, ?1, 'Zarda', 15000, 'Ali', 1, 15000)",
-            [product.id],
-        )
-        .unwrap();
-        set_price(&conn, product.id, 18000).unwrap();
-        let old: i64 = conn
-            .query_row("SELECT product_price_snapshot FROM orders", [], |r| r.get(0))
+        create(&conn, "Zarda", 15000, "Ali").unwrap();
+        add_order(&conn, 1);
+        update(&conn, 1, "Sweet Rice", 18000, "Sana").unwrap();
+        let old: (String, i64, String) = conn
+            .query_row(
+                "SELECT product_name_snapshot, product_price_snapshot,
+                     owner_name_snapshot FROM orders",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
             .unwrap();
-        assert_eq!(old, 15000);
+        assert_eq!(old, ("Zarda".into(), 15000, "Ali".into()));
         assert_eq!(list(&conn).unwrap()[0].price, 18000);
-        assert!(set_price(&conn, 999, 100).is_err());
+        assert!(update(&conn, 999, "X", 100, "Ali").is_err());
+    }
+
+    #[test]
+    fn deleting_an_unused_product_removes_it() {
+        let mut conn = database();
+        create(&conn, "Zarda", 15000, "Ali").unwrap();
+        delete(&mut conn, 1).unwrap();
+        assert_eq!(count(&conn, "products"), 0);
+        assert!(delete(&mut conn, 1).is_err());
+    }
+
+    #[test]
+    fn deleting_a_sold_product_keeps_history_and_can_be_restored() {
+        let mut conn = database();
+        create(&conn, "Zarda", 15000, "Ali").unwrap();
+        add_order(&conn, 1);
+        delete(&mut conn, 1).unwrap();
+        assert!(list(&conn).unwrap().is_empty());
+        assert_eq!(count(&conn, "orders"), 1);
+        create(&conn, "zarda", 20000, "Sana").unwrap();
+        assert_eq!(list(&conn).unwrap()[0].price, 20000);
+        assert_eq!(count(&conn, "products"), 1);
     }
 }

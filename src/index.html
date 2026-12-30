@@ -15,6 +15,7 @@
       <button data-view="pending">Pending Orders</button>
       <button data-view="summary">Daily Summary</button>
       <button data-view="records">All Order Records</button>
+      <button data-view="settings">Settings</button>
     </nav>
 
     <main>
@@ -48,17 +49,34 @@
         <h2>All Order Records</h2>
         <p>Coming in a later phase.</p>
       </section>
+
+      <section id="settings" hidden>
+        <h2>Settings: Products</h2>
+        <div id="product-rows" class="rows"></div>
+      </section>
     </main>
 
-    <dialog id="price-dialog">
-      <form id="price-form" class="form" novalidate>
-        <h2>Edit Price</h2>
-        <p id="price-product"></p>
-        <label>New price (Rs.) <input name="price" inputmode="decimal" /></label>
-        <p>Orders already booked keep their old price.</p>
+    <dialog id="edit-dialog">
+      <form id="edit-form" class="form" novalidate>
+        <h2>Edit Product</h2>
+        <label>Product name <input name="name" maxlength="80" /></label>
+        <label>Price (Rs.) <input name="price" inputmode="decimal" /></label>
+        <label>Owner name <input name="ownerName" maxlength="80" /></label>
+        <p>Orders already booked keep their old details.</p>
         <p class="error" hidden></p>
-        <button type="submit" class="primary">Save Price</button>
+        <button type="submit" class="primary">Save Changes</button>
         <button type="button" data-close>Cancel</button>
+      </form>
+    </dialog>
+
+    <dialog id="delete-dialog">
+      <form id="delete-form" class="form">
+        <h2>Delete Product?</h2>
+        <p id="delete-product"></p>
+        <p>Past orders and profit records are kept.</p>
+        <p class="error" hidden></p>
+        <button type="button" data-close autofocus>Cancel</button>
+        <button type="submit" class="danger">Delete</button>
       </form>
     </dialog>
   </body>
