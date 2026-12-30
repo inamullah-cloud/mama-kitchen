@@ -1,4 +1,5 @@
 mod db;
+mod products;
 
 use tauri::Manager;
 
@@ -10,6 +11,11 @@ pub fn run() {
             app.manage(db::open(&data_dir)?);
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![
+            products::list_products,
+            products::create_product,
+            products::update_product_price,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Mama Kitchen");
 }

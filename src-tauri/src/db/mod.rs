@@ -14,7 +14,7 @@ pub fn open(data_dir: &Path) -> Result<Db, Box<dyn Error>> {
     Ok(Db(Mutex::new(conn)))
 }
 
-fn prepare(conn: &mut Connection) -> Result<(), Box<dyn Error>> {
+pub(crate) fn prepare(conn: &mut Connection) -> Result<(), Box<dyn Error>> {
     conn.pragma_update(None, "foreign_keys", true)?;
     migrate(conn)
 }
