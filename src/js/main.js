@@ -18,7 +18,20 @@ for (const button of document.querySelectorAll("[data-view]")) {
     else showView(view);
   });
 }
+function updateCurrentDate() {
+  const dateElement = document.getElementById("current-date");
 
+  if (!dateElement) return;
+
+  dateElement.textContent = new Intl.DateTimeFormat("en-PK", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  }).format(new Date());
+}
+
+updateCurrentDate();
 setUpProducts();
 setUpOrders();
 setUpSettings();

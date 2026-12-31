@@ -960,8 +960,10 @@ dialog::backdrop {
 
 /* PRINT: SUMMARY AND RECORDS */
 
-@media print {
+@
+/* PRINT: SUMMARY AND RECORDS */
 
+@media print {
   body:is(
     [data-print="summary"],
     [data-print="records"]
@@ -1013,9 +1015,4 @@ dialog::backdrop {
     box-shadow: none;
     padding: 0;
   }
-
-}
-
-@media print {
-  #receipt .customer { text-align: left; }
 }
