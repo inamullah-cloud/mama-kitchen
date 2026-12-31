@@ -99,7 +99,7 @@ textarea { resize: vertical; }
 @media print {
   @page { margin: 4mm; }
   body { display: block; height: auto; }
-  body > :not(#receipt) { display: none !important; }
+  body:not([data-print="summary"]) > :not(#receipt) { display: none !important; }
   #receipt {
     display: block;
     width: 72mm;
@@ -112,4 +112,17 @@ textarea { resize: vertical; }
   #receipt h2 { font-size: 14pt; margin: 6px 0; color: #000; }
   #receipt p { margin: 2px 0; }
   #receipt hr { border: 0; border-top: 1px dashed #000; }
+}
+
+table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+th, td { padding: 10px; border: 1px solid #6b7280; text-align: right; }
+th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; }
+th { background: var(--green-light); }
+tfoot { font-weight: 700; }
+
+@media print {
+  body[data-print="summary"] > :not(main),
+  body[data-print="summary"] :is(button, #message) { display: none !important; }
+  body[data-print="summary"] main { overflow: visible; padding: 0; }
+  body[data-print="summary"] { font-size: 11pt; }
 }

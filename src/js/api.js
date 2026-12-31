@@ -10,3 +10,4 @@ export const listPendingOrders = (newestFirst) =>
   invoke("list_pending_orders", { newestFirst });
 export const deliverOrder = (orderNumber, expense) =>
   invoke("deliver_order", { orderNumber, expense });
+export const dailySummary = () => invoke("daily_summary");

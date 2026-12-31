@@ -49,7 +49,23 @@
       </section>
       <section id="summary" hidden>
         <h2>Daily Summary</h2>
-        <p>Coming in a later phase.</p>
+        <p id="summary-date"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Owner Name</th>
+              <th>Total Orders</th>
+              <th>Total Items Sold</th>
+              <th>Total Sales</th>
+              <th>Total Expense</th>
+              <th>Total Profit</th>
+            </tr>
+          </thead>
+          <tbody id="summary-rows"></tbody>
+          <tfoot id="summary-totals"></tfoot>
+        </table>
+        <p id="summary-empty" hidden>No delivered orders today.</p>
+        <button id="summary-print" class="primary">Print Summary</button>
       </section>
       <section id="records" hidden>
         <h2>All Order Records</h2>

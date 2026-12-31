@@ -22,5 +22,6 @@ export function printReceipt(receipt) {
     ...customer.map((line) => element("p", line)),
     element("p", "Thank you!"),
   );
+  document.body.dataset.print = "receipt";
   window.print();
 }
