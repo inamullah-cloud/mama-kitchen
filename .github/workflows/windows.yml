@@ -1,0 +1,30 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: rustup update stable
+      - run: npm ci
+      - name: Run tests on Windows
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - name: Build installer
+        run: npm run tauri build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mama-kitchen-windows-installer
+          path: src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
