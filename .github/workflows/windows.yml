@@ -1,3 +1,4 @@
+
 name: Windows installer
 
 on:
@@ -11,18 +12,37 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+
     steps:
       - uses: actions/checkout@v7
+
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
+
       - run: rustup update stable
+
       - run: npm ci
+
       - name: Run tests on Windows
         run: cargo test --manifest-path src-tauri/Cargo.toml
+
       - name: Build installer
         run: npm run tauri build
+
+      - name: Inspect Windows build sizes
+        shell: pwsh
+        run: |
+          Write-Host "=== MAIN APPLICATION ==="
+          Get-Item "src-tauri/target/release/mama-kitchen.exe" |
+            Select-Object Name, @{N="SizeMB";E={[math]::Round($_.Length / 1MB, 2)}}
+
+          Write-Host "=== NSIS BUNDLE FILES ==="
+          Get-ChildItem "src-tauri/target/release/bundle/nsis" -Recurse -File |
+            Sort-Object Length -Descending |
+            Select-Object -First 20 FullName, @{N="SizeMB";E={[math]::Round($_.Length / 1MB, 2)}}
+
       - uses: actions/upload-artifact@v7
         with:
           name: mama-kitchen-windows-installer
