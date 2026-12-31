@@ -99,8 +99,8 @@ textarea { resize: vertical; }
 @media print {
   @page { margin: 4mm; }
   body { display: block; height: auto; }
-  body:not([data-print="summary"]) > :not(#receipt) { display: none !important; }
-  #receipt {
+  body[data-print="receipt"] > :not(#receipt) { display: none !important; }
+  body[data-print="receipt"] #receipt {
     display: block;
     width: 72mm;
     font: 12pt "Segoe UI", system-ui, sans-serif;
@@ -121,8 +121,21 @@ th { background: var(--green-light); }
 tfoot { font-weight: 700; }
 
 @media print {
-  body[data-print="summary"] > :not(main),
-  body[data-print="summary"] :is(button, #message) { display: none !important; }
-  body[data-print="summary"] main { overflow: visible; padding: 0; }
-  body[data-print="summary"] { font-size: 11pt; }
+  body:is([data-print="summary"], [data-print="records"]) > :not(main),
+  body:is([data-print="summary"], [data-print="records"]) :is(button, #message) { display: none !important; }
+  body:is([data-print="summary"], [data-print="records"]) main { overflow: visible; padding: 0; }
+  body:is([data-print="summary"], [data-print="records"]) { font-size: 11pt; }
+}
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.records { font-size: 14px; }
+.records th, .records td { padding: 6px; text-align: left; vertical-align: top; }
+.records button { min-height: 36px; padding: 4px 10px; }
+/* Order number and money columns stay on one line. */
+.records :is(th, td):is(:first-child, :nth-child(7), :nth-child(8), :nth-child(9)) { white-space: nowrap; }
+
+@media print {
+  body[data-print="records"] :is(.toolbar, .action) { display: none !important; }
+  body[data-print="records"] .records { font-size: 8pt; }
+  body[data-print="records"] .records :is(th, td) { padding: 3px; }
 }

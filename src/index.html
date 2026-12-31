@@ -69,7 +69,23 @@
       </section>
       <section id="records" hidden>
         <h2>All Order Records</h2>
-        <p>Coming in a later phase.</p>
+        <div class="toolbar">
+          <button id="export-csv" class="primary">Save to File (CSV)</button>
+          <button id="save-backup">Backup (JSON)</button>
+          <button id="choose-backup">Restore (JSON)</button>
+          <button id="print-records">Print Records</button>
+        </div>
+        <table class="records">
+          <thead>
+            <tr>
+              <th>Order</th><th>Status</th><th>Booked</th><th>Product × Count</th>
+              <th>Owner</th><th>Customer</th><th>Sale</th><th>Expense</th>
+              <th>Profit</th><th>Delivered</th><th class="action">Receipt</th>
+            </tr>
+          </thead>
+          <tbody id="record-rows"></tbody>
+        </table>
+        <p id="records-empty" hidden>No orders yet.</p>
       </section>
 
       <section id="settings" hidden>
@@ -104,6 +120,17 @@
         <button type="submit" class="primary">Save Invoice</button>
         <button type="submit" value="print">Save &amp; Print</button>
         <button type="button" data-close>Cancel</button>
+      </form>
+    </dialog>
+
+    <dialog id="restore-dialog">
+      <form id="restore-form" class="form">
+        <h2>Replace All Records?</h2>
+        <p id="restore-details"></p>
+        <p>Everything now in the app will be replaced. A safety copy is saved first.</p>
+        <p class="error" hidden></p>
+        <button type="button" data-close autofocus>Cancel</button>
+        <button type="submit" class="danger">Replace Records</button>
       </form>
     </dialog>
 

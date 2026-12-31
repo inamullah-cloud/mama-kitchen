@@ -11,3 +11,8 @@ export const listPendingOrders = (newestFirst) =>
 export const deliverOrder = (orderNumber, expense) =>
   invoke("deliver_order", { orderNumber, expense });
 export const dailySummary = () => invoke("daily_summary");
+export const listRecords = () => invoke("list_records");
+export const exportCsv = () => invoke("export_csv");
+export const saveBackup = () => invoke("save_backup");
+export const chooseBackup = () => invoke("choose_backup");
+export const restoreBackup = () => invoke("restore_backup");
