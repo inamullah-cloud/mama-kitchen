@@ -1,162 +1,640 @@
+
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mama Kitchen</title>
-    <link rel="stylesheet" href="styles.css" />
-    <script type="module" src="js/main.js"></script>
-  </head>
-  <body>
-    <nav class="sidebar">
-      <h1>Mama Kitchen</h1>
-      <button data-view="dashboard">Dashboard</button>
-      <button data-view="add-product">Add Product</button>
-      <button data-view="pending">Pending Orders</button>
-      <button data-view="summary">Daily Summary</button>
-      <button data-view="records">All Order Records</button>
-      <button data-view="settings">Settings</button>
-    </nav>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#25231f" />
+  <meta name="description" content="Mama Kitchen Restaurant Management" />
 
-    <main>
-      <p id="message" class="message" role="status" hidden></p>
+  <title>Mama Kitchen</title>
 
-      <section id="dashboard">
-        <h2>Dashboard</h2>
-        <div id="product-cards" class="cards"></div>
-      </section>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-      <section id="add-product" hidden>
-        <h2>Add Product</h2>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+  <script type="module" src="js/main.js"></script>
+</head>
+
+<body>
+
+  <nav class="sidebar">
+
+    <div class="brand">
+      <div class="brand-logo">MK</div>
+      <div class="brand-info">
+        <h1>Mama Kitchen</h1>
+        <span>Restaurant Management</span>
+      </div>
+    </div>
+
+    <p class="nav-label">MAIN MENU</p>
+
+    <button data-view="dashboard" aria-current="page">
+      <span class="nav-icon">⌂</span>
+      Dashboard
+    </button>
+
+    <button data-view="add-product">
+      <span class="nav-icon">＋</span>
+      Add Product
+    </button>
+
+    <button data-view="pending">
+      <span class="nav-icon">◷</span>
+      Pending Orders
+    </button>
+
+    <button data-view="summary">
+      <span class="nav-icon">▤</span>
+      Daily Summary
+    </button>
+
+    <button data-view="records">
+      <span class="nav-icon">▣</span>
+      All Order Records
+    </button>
+
+    <p class="nav-label management-label">MANAGEMENT</p>
+
+    <button data-view="settings">
+      <span class="nav-icon">⚙</span>
+      Settings
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="footer-logo">🍽</div>
+      <div>
+        <strong>Mama Kitchen</strong>
+        <small>Fresh food, happy customers.</small>
+      </div>
+    </div>
+
+  </nav>
+
+
+  <main>
+
+    <header class="topbar">
+      <div>
+        <span class="welcome-label">WELCOME TO</span>
+        <h2 class="topbar-title">Mama Kitchen</h2>
+        <p class="topbar-subtitle">Manage your kitchen with ease.</p>
+      </div>
+
+      <div class="date-display">
+        <span>📅</span>
+        <span id="current-date">Mama Kitchen</span>
+      </div>
+    </header>
+
+
+    <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+
+
+    <!-- DASHBOARD -->
+
+    <section id="dashboard">
+
+      <div class="dashboard-hero">
+        <div class="hero-content">
+          <span class="hero-tag">WELCOME TO MAMA KITCHEN</span>
+
+          <h2>Delicious Food,<br />Made with Love.</h2>
+
+          <p>
+            Manage your products, take customer orders,
+            and keep track of your daily business.
+          </p>
+
+          <button
+            type="button"
+            class="hero-button"
+            data-view="add-product"
+          >
+            Manage Products →
+          </button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">OUR MENU</span>
+          <h2>Available Products</h2>
+          <p>Select a product to place an order.</p>
+        </div>
+      </div>
+
+      <div id="product-cards" class="cards"></div>
+
+    </section>
+
+
+    <!-- ADD PRODUCT -->
+
+    <section id="add-product" hidden>
+
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">PRODUCT MANAGEMENT</span>
+          <h2>Add New Product</h2>
+          <p>Add a new food item to your kitchen menu.</p>
+        </div>
+      </div>
+
+      <div class="content-card">
+
         <form id="product-form" class="form">
-          <label>Product name <input name="name" maxlength="80" required /></label>
-          <label>Price (Rs.) <input name="price" inputmode="decimal" required /></label>
-          <label>Owner name <input name="ownerName" maxlength="80" required /></label>
-          <p class="error" hidden></p>
-          <button type="submit" class="primary">Save Product</button>
-        </form>
-      </section>
 
-      <section id="pending" hidden>
-        <h2>Pending Orders</h2>
-        <label>Sort
+          <label>
+            Product Name *
+            <input
+              name="name"
+              type="text"
+              maxlength="80"
+              placeholder="Example: Chicken Biryani"
+              required
+            />
+          </label>
+
+          <label>
+            Price (Rs.) *
+            <input
+              name="price"
+              type="number"
+              min="0.01"
+              step="0.01"
+              placeholder="Enter product price"
+              required
+            />
+          </label>
+
+          <label>
+            Owner Name *
+            <input
+              name="ownerName"
+              type="text"
+              maxlength="80"
+              placeholder="Enter owner name"
+              required
+            />
+          </label>
+
+          <p class="error" hidden></p>
+
+          <button type="submit" class="primary">
+            Save Product
+          </button>
+
+        </form>
+
+      </div>
+
+    </section>
+
+
+    <!-- PENDING ORDERS -->
+
+    <section id="pending" hidden>
+
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">ORDER MANAGEMENT</span>
+          <h2>Pending Orders</h2>
+          <p>Manage your customer orders.</p>
+        </div>
+      </div>
+
+      <div class="content-card">
+
+        <label class="sort-control">
+          Sort Orders
+
           <select id="pending-sort">
             <option value="oldest">Oldest First</option>
             <option value="newest">Newest First</option>
           </select>
         </label>
+
         <div id="pending-rows" class="rows"></div>
-      </section>
-      <section id="summary" hidden>
-        <h2>Daily Summary</h2>
-        <p id="summary-date"></p>
-        <table>
-          <thead>
-            <tr>
-              <th>Owner Name</th>
-              <th>Total Orders</th>
-              <th>Total Items Sold</th>
-              <th>Total Sales</th>
-              <th>Total Expense</th>
-              <th>Total Profit</th>
-            </tr>
-          </thead>
-          <tbody id="summary-rows"></tbody>
-          <tfoot id="summary-totals"></tfoot>
-        </table>
-        <p id="summary-empty" hidden>No delivered orders today.</p>
-        <button id="summary-print" class="primary">Print Summary</button>
-      </section>
-      <section id="records" hidden>
-        <h2>All Order Records</h2>
-        <div class="toolbar">
-          <button id="export-csv" class="primary">Save to File (CSV)</button>
-          <button id="save-backup">Backup (JSON)</button>
-          <button id="choose-backup">Restore (JSON)</button>
-          <button id="print-records">Print Records</button>
+
+      </div>
+
+    </section>
+
+
+    <!-- DAILY SUMMARY -->
+
+    <section id="summary" hidden>
+
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">BUSINESS PERFORMANCE</span>
+          <h2>Daily Summary</h2>
+          <p>Review your daily sales and profit.</p>
         </div>
-        <table class="records">
-          <thead>
-            <tr>
-              <th>Order</th><th>Status</th><th>Booked</th><th>Product × Count</th>
-              <th>Owner</th><th>Customer</th><th>Sale</th><th>Expense</th>
-              <th>Profit</th><th>Delivered</th><th class="action">Receipt</th>
-            </tr>
-          </thead>
-          <tbody id="record-rows"></tbody>
-        </table>
+      </div>
+
+      <div class="content-card">
+
+        <p id="summary-date" class="summary-date"></p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Owner Name</th>
+                <th>Total Orders</th>
+                <th>Total Items Sold</th>
+                <th>Total Sales</th>
+                <th>Total Expense</th>
+                <th>Total Profit</th>
+              </tr>
+            </thead>
+
+            <tbody id="summary-rows"></tbody>
+            <tfoot id="summary-totals"></tfoot>
+          </table>
+        </div>
+
+        <p id="summary-empty" hidden>
+          No delivered orders today.
+        </p>
+
+        <button id="summary-print" class="primary" type="button">
+          Print Summary
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- ALL RECORDS -->
+
+    <section id="records" hidden>
+
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">BUSINESS HISTORY</span>
+          <h2>All Order Records</h2>
+          <p>View your complete order history.</p>
+        </div>
+      </div>
+
+      <div class="content-card">
+
+        <div class="toolbar">
+
+          <button id="export-csv" class="primary" type="button">
+            Save to File (CSV)
+          </button>
+
+          <button id="save-backup" type="button">
+            Backup (JSON)
+          </button>
+
+          <button id="choose-backup" type="button">
+            Restore (JSON)
+          </button>
+
+          <button id="print-records" type="button">
+            Print Records
+          </button>
+
+        </div>
+
+        <div class="table-wrapper">
+
+          <table class="records">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Status</th>
+                <th>Booked</th>
+                <th>Product × Count</th>
+                <th>Owner</th>
+                <th>Customer</th>
+                <th>Sale</th>
+                <th>Expense</th>
+                <th>Profit</th>
+                <th>Delivered</th>
+                <th class="action">Receipt</th>
+              </tr>
+            </thead>
+
+            <tbody id="record-rows"></tbody>
+          </table>
+
+        </div>
+
         <p id="records-empty" hidden>No orders yet.</p>
-      </section>
 
-      <section id="settings" hidden>
-        <h2>Settings: Products</h2>
+      </div>
+
+    </section>
+
+
+    <!-- SETTINGS -->
+
+    <section id="settings" hidden>
+
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">APPLICATION SETTINGS</span>
+          <h2>Product Management</h2>
+          <p>Edit or remove products from your menu.</p>
+        </div>
+      </div>
+
+      <div class="content-card">
         <div id="product-rows" class="rows"></div>
-      </section>
-    </main>
+      </div>
 
-    <dialog id="order-dialog">
-      <form id="order-form" class="form" novalidate>
+    </section>
+
+  </main>
+
+
+  <!-- ORDER DIALOG -->
+
+  <dialog id="order-dialog">
+
+    <form id="order-form" class="form" novalidate>
+
+      <div class="dialog-heading">
+        <span class="section-eyebrow">NEW CUSTOMER ORDER</span>
         <h2 id="order-product"></h2>
-        <label>Count <input name="count" inputmode="numeric" /></label>
-        <p id="order-total" class="price"></p>
-        <label>Customer name (optional) <input name="customerName" maxlength="80" /></label>
-        <label>Phone (optional) <input name="phone" inputmode="tel" maxlength="30" /></label>
-        <label>Address (optional) <input name="address" maxlength="200" /></label>
-        <label>Notes (optional) <textarea name="notes" rows="2" maxlength="500"></textarea></label>
-        <p class="error" hidden></p>
-        <button type="submit" class="primary">Book Pending Order</button>
-        <button type="button" data-close>Cancel</button>
-      </form>
-    </dialog>
+      </div>
 
-    <dialog id="invoice-dialog">
-      <form id="invoice-form" class="form" novalidate>
+      <label>
+        Quantity *
+        <input
+          name="count"
+          type="number"
+          min="1"
+          step="1"
+          placeholder="Enter quantity"
+          required
+        />
+      </label>
+
+      <div class="order-total-box">
+        <span>Order Total</span>
+        <strong id="order-total"></strong>
+      </div>
+
+      <label>
+        Customer Name *
+        <input
+          name="customerName"
+          type="text"
+          maxlength="80"
+          placeholder="Enter customer name"
+          required
+        />
+      </label>
+
+      <label>
+        Phone Number *
+        <input
+          name="phone"
+          type="tel"
+          maxlength="30"
+          placeholder="03XX XXXXXXX"
+          required
+        />
+      </label>
+
+      <label>
+        Delivery Address
+        <span class="optional-label">Optional</span>
+        <input
+          name="address"
+          type="text"
+          maxlength="200"
+          placeholder="Enter delivery address"
+        />
+      </label>
+
+      <label>
+        Special Instructions
+        <span class="optional-label">Optional</span>
+        <textarea
+          name="notes"
+          rows="3"
+          maxlength="500"
+          placeholder="Any special instructions?"
+        ></textarea>
+      </label>
+
+      <p class="error" hidden></p>
+
+      <div class="dialog-actions">
+
+        <button type="button" data-close>
+          Cancel
+        </button>
+
+        <button type="submit" class="primary">
+          Book Pending Order
+        </button>
+
+      </div>
+
+    </form>
+
+  </dialog>
+
+
+  <!-- INVOICE DIALOG -->
+
+  <dialog id="invoice-dialog">
+
+    <form id="invoice-form" class="form" novalidate>
+
+      <div class="dialog-heading">
+        <span class="section-eyebrow">ORDER COMPLETION</span>
         <h2 id="invoice-title"></h2>
-        <p id="invoice-details"></p>
-        <p id="invoice-total" class="price"></p>
-        <label>Expense (Rs.) <input name="expense" inputmode="decimal" /></label>
-        <p id="invoice-profit" class="price"></p>
-        <p class="error" hidden></p>
-        <button type="submit" class="primary">Save Invoice</button>
-        <button type="submit" value="print">Save &amp; Print</button>
-        <button type="button" data-close>Cancel</button>
-      </form>
-    </dialog>
+      </div>
 
-    <dialog id="restore-dialog">
-      <form id="restore-form" class="form">
+      <div id="invoice-details"></div>
+
+      <div class="invoice-total-box">
+        <span>Total Sales</span>
+        <strong id="invoice-total"></strong>
+      </div>
+
+      <label>
+        Expense (Rs.)
+        <input
+          name="expense"
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="Enter total expense"
+        />
+      </label>
+
+      <div class="invoice-profit-box">
+        <span>Estimated Profit</span>
+        <strong id="invoice-profit"></strong>
+      </div>
+
+      <p class="error" hidden></p>
+
+      <div class="dialog-actions">
+
+        <button type="button" data-close>
+          Cancel
+        </button>
+
+        <button type="submit" class="primary">
+          Save Invoice
+        </button>
+
+        <button type="submit" value="print">
+          Save &amp; Print
+        </button>
+
+      </div>
+
+    </form>
+
+  </dialog>
+
+
+  <!-- RESTORE DIALOG -->
+
+  <dialog id="restore-dialog">
+
+    <form id="restore-form" class="form">
+
+      <div class="dialog-heading">
+        <span class="section-eyebrow">DATA MANAGEMENT</span>
         <h2>Replace All Records?</h2>
-        <p id="restore-details"></p>
-        <p>Everything now in the app will be replaced. A safety copy is saved first.</p>
-        <p class="error" hidden></p>
-        <button type="button" data-close autofocus>Cancel</button>
-        <button type="submit" class="danger">Replace Records</button>
-      </form>
-    </dialog>
+      </div>
 
-    <dialog id="edit-dialog">
-      <form id="edit-form" class="form" novalidate>
+      <p id="restore-details"></p>
+
+      <div class="warning-box">
+        <strong>Important!</strong>
+        <p>
+          Everything currently in the app will be replaced.
+          A safety copy is saved first.
+        </p>
+      </div>
+
+      <p class="error" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" data-close autofocus>
+          Cancel
+        </button>
+
+        <button type="submit" class="danger">
+          Replace Records
+        </button>
+      </div>
+
+    </form>
+
+  </dialog>
+
+
+  <!-- EDIT PRODUCT DIALOG -->
+
+  <dialog id="edit-dialog">
+
+    <form id="edit-form" class="form" novalidate>
+
+      <div class="dialog-heading">
+        <span class="section-eyebrow">PRODUCT MANAGEMENT</span>
         <h2>Edit Product</h2>
-        <label>Product name <input name="name" maxlength="80" /></label>
-        <label>Price (Rs.) <input name="price" inputmode="decimal" /></label>
-        <label>Owner name <input name="ownerName" maxlength="80" /></label>
-        <p>Orders already booked keep their old details.</p>
-        <p class="error" hidden></p>
-        <button type="submit" class="primary">Save Changes</button>
-        <button type="button" data-close>Cancel</button>
-      </form>
-    </dialog>
+      </div>
 
-    <dialog id="delete-dialog">
-      <form id="delete-form" class="form">
+      <label>
+        Product Name *
+        <input name="name" type="text" maxlength="80" required />
+      </label>
+
+      <label>
+        Price (Rs.) *
+        <input
+          name="price"
+          type="number"
+          min="0.01"
+          step="0.01"
+          required
+        />
+      </label>
+
+      <label>
+        Owner Name *
+        <input name="ownerName" type="text" maxlength="80" required />
+      </label>
+
+      <p class="help-text">
+        Orders already booked keep their original details.
+      </p>
+
+      <p class="error" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" data-close>Cancel</button>
+        <button type="submit" class="primary">Save Changes</button>
+      </div>
+
+    </form>
+
+  </dialog>
+
+
+  <!-- DELETE PRODUCT DIALOG -->
+
+  <dialog id="delete-dialog">
+
+    <form id="delete-form" class="form">
+
+      <div class="dialog-heading">
+        <span class="section-eyebrow">PRODUCT MANAGEMENT</span>
         <h2>Delete Product?</h2>
-        <p id="delete-product"></p>
-        <p>Past orders and profit records are kept.</p>
-        <p class="error" hidden></p>
-        <button type="button" data-close autofocus>Cancel</button>
-        <button type="submit" class="danger">Delete</button>
-      </form>
-    </dialog>
-    <div id="receipt"></div>
-  </body>
+      </div>
+
+      <p id="delete-product"></p>
+
+      <div class="warning-box">
+        <p>
+          This product will be removed from your menu.
+          Past orders and profit records will be kept.
+        </p>
+      </div>
+
+      <p class="error" hidden></p>
+
+      <div class="dialog-actions">
+        <button type="button" data-close autofocus>
+          Cancel
+        </button>
+
+        <button type="submit" class="danger">
+          Delete Product
+        </button>
+      </div>
+
+    </form>
+
+  </dialog>
+
+
+  <!-- RECEIPT PRINT AREA -->
+
+  <div id="receipt"></div>
+
+</body>
 </html>
