@@ -77,6 +77,20 @@
       </form>
     </dialog>
 
+    <dialog id="invoice-dialog">
+      <form id="invoice-form" class="form" novalidate>
+        <h2 id="invoice-title"></h2>
+        <p id="invoice-details"></p>
+        <p id="invoice-total" class="price"></p>
+        <label>Expense (Rs.) <input name="expense" inputmode="decimal" /></label>
+        <p id="invoice-profit" class="price"></p>
+        <p class="error" hidden></p>
+        <button type="submit" class="primary">Save Invoice</button>
+        <button type="submit" value="print">Save &amp; Print</button>
+        <button type="button" data-close>Cancel</button>
+      </form>
+    </dialog>
+
     <dialog id="edit-dialog">
       <form id="edit-form" class="form" novalidate>
         <h2>Edit Product</h2>
@@ -100,5 +114,6 @@
         <button type="submit" class="danger">Delete</button>
       </form>
     </dialog>
+    <div id="receipt"></div>
   </body>
 </html>

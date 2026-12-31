@@ -48,7 +48,7 @@ fn from_row(row: &Row) -> rusqlite::Result<PendingOrder> {
     })
 }
 
-fn database_error(error: rusqlite::Error) -> String {
+pub(crate) fn database_error(error: rusqlite::Error) -> String {
     eprintln!("database error: {error}");
     "The database could not complete the request.".into()
 }

@@ -1,8 +1,10 @@
+import { setUpInvoices } from "./invoice.js";
 import { setUpOrders, showPending } from "./orders.js";
 import { setUpProducts, showDashboard } from "./products.js";
 import { setUpSettings, showSettings } from "./settings.js";
 import { showView } from "./ui.js";
 
+setUpInvoices();
 const loaders = { dashboard: showDashboard, pending: showPending, settings: showSettings };
 
 for (const button of document.querySelectorAll("[data-view]")) {

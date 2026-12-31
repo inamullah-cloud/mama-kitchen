@@ -29,18 +29,18 @@ export function showView(id) {
 export function onSubmit(form, action) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const button = form.querySelector('[type="submit"]');
+    const buttons = [...form.querySelectorAll('[type="submit"]')];
     const error = form.querySelector(".error");
-    if (button.disabled) return;
-    button.disabled = true;
+    if (buttons[0].disabled) return;
+    buttons.forEach((b) => (b.disabled = true));
     error.hidden = true;
     try {
-      await action(new FormData(form));
+      await action(new FormData(form), event.submitter);
     } catch (problem) {
       error.textContent = String(problem.message ?? problem);
       error.hidden = false;
     } finally {
-      button.disabled = false;
+      buttons.forEach((b) => (b.disabled = false));
     }
   });
 }

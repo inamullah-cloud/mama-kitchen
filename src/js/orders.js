@@ -1,4 +1,5 @@
 import * as api from "./api.js";
+import { openInvoice } from "./invoice.js";
 import { formatRupees } from "./money.js";
 import { element, onSubmit, showMessage, showView } from "./ui.js";
 
@@ -47,7 +48,9 @@ function orderRow(order) {
   );
   if (customer) details.append(element("p", `Customer: ${customer}`));
   if (order.notes) details.append(element("p", `Notes: ${order.notes}`));
-  row.append(details);
+  const deliver = element("button", "Deliver & Invoice", "primary");
+  deliver.addEventListener("click", () => openInvoice(order, showPending));
+  row.append(details, deliver);
   return row;
 }
 

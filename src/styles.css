@@ -91,3 +91,25 @@ textarea { resize: vertical; }
 #order-dialog { width: 480px; }
 #order-form { gap: 8px; }
 #order-form h2, #order-total { margin: 0; }
+
+#invoice-form h2, #invoice-form p { margin: 0; }
+.price.loss { color: var(--red); }
+#receipt { display: none; }
+
+@media print {
+  @page { margin: 4mm; }
+  body { display: block; height: auto; }
+  body > :not(#receipt) { display: none !important; }
+  #receipt {
+    display: block;
+    width: 72mm;
+    font: 12pt "Segoe UI", system-ui, sans-serif;
+    color: #000;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  #receipt h1 { font-size: 16pt; margin: 0 0 4px; }
+  #receipt h2 { font-size: 14pt; margin: 6px 0; color: #000; }
+  #receipt p { margin: 2px 0; }
+  #receipt hr { border: 0; border-top: 1px dashed #000; }
+}
